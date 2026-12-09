@@ -19,6 +19,7 @@ from pathlib import Path
 import httpx
 
 from .archive import ASSET_DIRS, Archive, sha256_file, write_json_atomic
+from .behavior_schema import validate
 from .clips import ClipStore
 from .config import Settings
 from .db import Database
@@ -92,6 +93,8 @@ class BehaviorConfig:
                 raise ValueError(f"asset {asset_id!r}: {info['filename']!r} not found in "
                                  f"{', '.join(ASSET_DIRS)}")
             info["sha256"] = sha256_file(path)
+        _, _, clip_assets = self.clips.for_agent()
+        validate(data, sound_ids={*assets, *clip_assets})
         write_json_atomic(self.path, data)
         return self.current()[0]["version"]
 
