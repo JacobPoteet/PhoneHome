@@ -62,7 +62,3 @@ def test_real_config_requires_a_control_token():
 
     with pytest.raises(ValueError, match="token"):
         validate(AgentConfig())
-
-
-def test_ci_turns_red():
-    assert False, "deliberate failure to prove CI turns red"
