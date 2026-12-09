@@ -116,6 +116,11 @@ def test_settings_behavior(logged_in, svc):
     assert r.status_code == 422 and "not found" in r.json()["detail"]
     r = logged_in.put("/api/settings/behavior", json={"settings": {"greetings": []}})
     assert r.status_code == 422 and "Greetings page" in r.json()["detail"]
+    r = logged_in.put("/api/settings/behavior", json={"settings": {"recordng": {"max_duration_s": 60}}})
+    assert r.status_code == 422 and 'did you mean "recording"?' in r.json()["detail"]
+    r = logged_in.put("/api/settings/behavior", json={"settings": {"recording": {"max_duration_s": "60"}}})
+    assert r.status_code == 422 and "must be a number" in r.json()["detail"]
+    assert logged_in.get("/api/settings/behavior").json()["settings"] == {}
     r = logged_in.put("/api/settings/behavior", json={"settings": {"recording": {"max_duration_s": 90}}})
     assert r.status_code == 200 and r.json()["version"].startswith("srv-")
     assert logged_in.get("/api/settings/behavior").json()["settings"] == {"recording": {"max_duration_s": 90}}
